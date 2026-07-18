@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lernschloss Subtraktion – Bayerisches Abziehverfahren</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --surface:#ffffff;
+      --surface-2:#eef3f8;
+      --text:#172033;
+      --muted:#5f6b7a;
+      --primary:#2257a6;
+      --primary-dark:#173d78;
+      --success:#19724a;
+      --warning:#9a5b00;
+      --danger:#a12b2b;
+      --border:#cfd8e5;
+      --shadow:0 10px 26px rgba(25,45,80,.10);
+      --radius:18px;
+      --focus:0 0 0 4px rgba(34,87,166,.22);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#f7f9fc 0%,#eef4fa 100%);
+      color:var(--text);
+      line-height:1.5;
+      min-height:100vh;
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+      outline:none;
+      box-shadow:var(--focus);
+    }
+
+    .app-shell{max-width:1180px;margin:0 auto;padding:18px}
+    .topbar{
+      display:flex;
+      gap:18px;
+      justify-content:space-between;
+      align-items:center;
+      background:rgba(255,255,255,.95);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px 20px;
+      position:sticky;
+      top:10px;
+      z-index:20;
+      backdrop-filter:blur(8px);
+    }
+    .brand{display:flex;gap:14px;align-items:center;min-width:0}
+    .brand-icon{
+      width:54px;height:54px;border-radius:16px;
+      display:grid;place-items:center;
+      background:linear-gradient(145deg,#2257a6,#3f7bc6);
+      color:#fff;font-size:28px;font-weight:700;
+      flex:0 0 auto;
+    }
+    .brand h1{font-size:clamp(1.15rem,2.5vw,1.65rem);margin:0;line-height:1.15}
+    .brand p{margin:3px 0 0;color:var(--muted);font-size:.94rem}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+    .btn{
+      border:1px solid transparent;
+      border-radius:12px;
+      padding:10px 14px;
+      font-weight:700;
+      min-height:44px;
+      transition:.18s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:var(--primary-dark)}
+    .btn-secondary{background:var(--surface-2);color:var(--text);border-color:var(--border)}
+    .btn-ghost{background:#fff;color:var(--primary);border-color:var(--border)}
+    .btn-danger{background:#fff1f1;color:var(--danger);border-color:#efbcbc}
+    .btn-small{padding:7px 10px;min-height:36px;font-size:.92rem}
+    .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+    .progress-wrap{
+      margin:18px 0;
+      display:grid;
+      grid-template-columns:auto 1fr auto;
+      gap:12px;
+      align-items:center;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 14px;
+    }
+    .progress-track{height:13px;border-radius:99px;background:#e4eaf2;overflow:hidden}
+    .progress-bar{height:100%;width:0;background:linear-gradient(90deg,#2257a6,#4e88cf);transition:width .35s ease}
+    .progress-label{font-weight:700;white-space:nowrap}
+    .score-pill{padding:6px 10px;border-radius:99px;background:#edf5ff;color:var(--primary-dark);font-weight:700;white-space:nowrap}
+
+    .layout{display:grid;grid-template-columns:250px 1fr;gap:18px}
+    .sidebar{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      align-self:start;
+      position:sticky;
+      top:116px;
+    }
+    .sidebar h2{font-size:1rem;margin:4px 6px 12px}
+    .station-nav{display:grid;gap:8px}
+    .nav-btn{
+      width:100%;
+      display:grid;
+      grid-template-columns:34px 1fr auto;
+      gap:10px;
+      align-items:center;
+      text-align:left;
+      border:1px solid var(--border);
+      border-radius:13px;
+      background:#fff;
+      color:var(--text);
+      padding:10px;
+      min-height:58px;
+    }
+    .nav-btn.active{border-color:var(--primary);background:#f1f6ff}
+    .nav-btn.locked{opacity:.58}
+    .nav-num{
+      width:32px;height:32px;border-radius:50%;
+      display:grid;place-items:center;
+      background:var(--surface-2);font-weight:800;
+    }
+    .nav-btn.active .nav-num{background:var(--primary);color:#fff}
+    .nav-title{font-weight:700;font-size:.94rem}
+    .nav-status{font-size:1.1rem}
+
+    main{min-width:0}
+    .screen{
+      display:none;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:clamp(18px,3vw,30px);
+      min-height:610px;
+    }
+    .screen.active{display:block}
+    .screen-header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+    .screen h2{margin:0;font-size:clamp(1.35rem,3vw,2rem)}
+    .subtitle{color:var(--muted);margin:6px 0 0;max-width:760px}
+    .tag{
+      background:#edf5ff;color:var(--primary-dark);
+      border:1px solid #c9dcf6;
+      padding:6px 10px;border-radius:99px;font-size:.88rem;font-weight:700;white-space:nowrap
+    }
+
+    .coach{
+      display:grid;
+      grid-template-columns:70px 1fr;
+      gap:14px;
+      align-items:center;
+      border:1px solid #c9dcf6;
+      border-radius:16px;
+      background:#f4f8ff;
+      padding:14px;
+      margin:16px 0 22px;
+    }
+    .coach-avatar{
+      width:66px;height:66px;border-radius:50%;
+      background:linear-gradient(145deg,#dbeaff,#bcd4f5);
+      display:grid;place-items:center;
+      border:2px solid #fff;
+      box-shadow:0 4px 10px rgba(34,87,166,.15);
+    }
+    .coach-avatar svg{width:48px;height:48px}
+    .coach strong{display:block;margin-bottom:3px}
+
+    .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .card{
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:#fff;
+      padding:16px;
+    }
+    .card h3{margin:0 0 8px;font-size:1.05rem}
+    .card p{margin:6px 0}
+    .info-card{background:#f8fafc}
+    .success-card{background:#effaf5;border-color:#a8d9c2}
+    .warning-card{background:#fff8ec;border-color:#ecd09d}
+
+    .learning-goals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+    .goal{
+      border:1px solid var(--border);border-radius:14px;padding:14px;background:#fff;
+    }
+    .goal-icon{font-size:1.5rem}
+    .goal strong{display:block;margin:4px 0}
+
+    .screen-footer{
+      margin-top:24px;
+      padding-top:18px;
+      border-top:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .order-list{display:grid;gap:10px;margin:16px 0}
+    .order-item{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      display:grid;
+      grid-template-columns:42px 1fr auto;
+      gap:10px;
+      align-items:center;
+      background:#fff;
+    }
+    .order-index{
+      width:38px;height:38px;border-radius:10px;background:var(--surface-2);
+      display:grid;place-items:center;font-weight:800
+    }
+    .move-actions{display:flex;gap:5px}
+    .move-btn{
+      width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+      background:#fff;font-weight:800
+    }
+
+    .task-block{
+      border:1px solid var(--border);
+      border-radius:17px;
+      padding:18px;
+      margin:16px 0;
+      background:#fcfdff;
+    }
+    .task-block h3{margin-top:0}
+    .problem{
+      font-size:clamp(1.25rem,3vw,1.75rem);
+      font-weight:800;
+      letter-spacing:.04em;
+      color:var(--primary-dark);
+      margin:10px 0 16px;
+    }
+
+    .place-grid{
+      display:grid;
+      grid-template-columns:84px repeat(3,72px);
+      gap:7px;
+      width:max-content;
+      max-width:100%;
+      align-items:center;
+      margin:14px 0;
+    }
+    .place-grid.four{grid-template-columns:84px repeat(4,72px)}
+    .place-head,.place-label{
+      font-weight:800;text-align:center;padding:7px;
+    }
+    .place-label{text-align:right;color:var(--muted)}
+    .digit-box{
+      width:72px;height:52px;
+      text-align:center;
+      border:2px solid var(--border);
+      border-radius:10px;
+      font-size:1.2rem;
+      font-weight:800;
+      background:#fff;
+    }
+    .digit-box.correct{border-color:var(--success);background:#effaf5}
+    .digit-box.incorrect{border-color:var(--danger);background:#fff3f3}
+    .static-digit{
+      height:46px;display:grid;place-items:center;
+      border-radius:8px;background:#f0f4f8;font-size:1.12rem;font-weight:800
+    }
+    .line-cell{border-top:3px solid var(--text);height:7px}
+
+    .field-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0}
+    .field{display:grid;gap:5px;min-width:180px}
+    .field label{font-weight:700}
+    select,input[type="text"],input[type="number"],textarea{
+      border:2px solid var(--border);
+      border-radius:11px;
+      padding:10px 11px;
+      background:#fff;
+      color:var(--text);
+    }
+    textarea{min-height:90px;resize:vertical}
+    .choice-list{display:grid;gap:9px;margin:12px 0}
+    .choice{
+      display:flex;gap:10px;align-items:flex-start;
+      border:1px solid var(--border);border-radius:12px;padding:11px;background:#fff
+    }
+    .choice input{margin-top:4px;transform:scale(1.2)}
+
+    .feedback{
+      display:none;
+      border-radius:13px;
+      padding:12px 14px;
+      margin:12px 0;
+      border:1px solid;
+    }
+    .feedback.show{display:block}
+    .feedback.success{background:#effaf5;border-color:#a8d9c2;color:#115b39}
+    .feedback.warning{background:#fff8ec;border-color:#ecd09d;color:#714300}
+    .feedback.error{background:#fff1f1;border-color:#efbcbc;color:#7d2020}
+
+    .hint-panel{
+      display:none;
+      margin-top:10px;
+      border-left:4px solid var(--primary);
+      background:#f1f6ff;
+      padding:11px 13px;
+      border-radius:0 12px 12px 0;
+    }
+    .hint-panel.show{display:block}
+    .task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+    .error-calculation{
+      width:max-content;
+      font-size:1.35rem;
+      font-weight:800;
+      background:#f3f6fa;
+      padding:14px 22px;
+      border-radius:13px;
+      text-align:right;
+      line-height:1.25;
+      border:1px solid var(--border);
+    }
+    .error-line{border-top:3px solid var(--text);margin-top:3px;padding-top:3px}
+    .mark-error{color:var(--danger);text-decoration:underline wavy}
+
+    .code-lock{
+      display:flex;
+      gap:9px;
+      justify-content:center;
+      margin:22px 0;
+      flex-wrap:wrap;
+    }
+    .code-input{
+      width:64px;height:68px;text-align:center;
+      font-size:1.8rem;font-weight:900;border:2px solid var(--border);border-radius:13px;
+    }
+
+    .result-table{width:100%;border-collapse:collapse;margin:14px 0}
+    .result-table th,.result-table td{border:1px solid var(--border);padding:10px;text-align:left}
+    .result-table th{background:#eef3f8}
+    .result-table td:last-child{text-align:center;font-weight:800}
+    .badge-ok{color:var(--success)}
+    .badge-open{color:var(--muted)}
+
+    .certificate{
+      border:3px double var(--primary);
+      border-radius:16px;
+      padding:22px;
+      text-align:center;
+      background:linear-gradient(180deg,#fff,#f6f9ff);
+      margin:18px 0;
+    }
+    .certificate h3{font-size:1.55rem;margin:6px 0}
+    .certificate-name{font-size:1.3rem;font-weight:800;border-bottom:1px solid var(--border);display:inline-block;min-width:250px;padding:5px}
+    .print-only{display:none}
+
+    .expert-label{background:#f5edff;color:#683a91;border-color:#ddc5f3}
+    .expert-box{border:1px dashed #a77bc8;background:#fbf7ff}
+    .small{font-size:.9rem;color:var(--muted)}
+    .hidden{display:none!important}
+    .visually-hidden{
+      position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+      overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+    }
+
+
+
+    /* Motivierende Mikroanimationen – vollständig offline */
+    .screen.active{animation:screenIn .38s ease both}
+    .nav-btn:not(.locked):hover .nav-num{transform:scale(1.08) rotate(-3deg)}
+    .nav-num{transition:transform .2s ease,background .2s ease}
+    .progress-bar{position:relative;overflow:hidden}
+    .progress-bar::after{
+      content:"";position:absolute;inset:0;
+      background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.55) 45%,transparent 65%);
+      transform:translateX(-120%);animation:progressShine 2.8s ease-in-out infinite;
+    }
+    .feedback.success.show{animation:successPop .48s cubic-bezier(.2,.9,.3,1.25)}
+    .feedback.error.show{animation:gentleShake .32s ease}
+    .station-complete-pulse{animation:stationPulse .75s ease}
+    .star-burst{display:inline-block;animation:starSpin .65s ease both}
+
+    .lock-stage{
+      display:grid;place-items:center;margin:18px auto 8px;width:150px;height:126px;
+      position:relative;
+    }
+    .lock-icon{position:relative;width:96px;height:92px;filter:drop-shadow(0 8px 10px rgba(25,45,80,.16))}
+    .lock-shackle{
+      position:absolute;left:22px;top:0;width:52px;height:50px;border:11px solid #58708f;
+      border-bottom:0;border-radius:30px 30px 0 0;transform-origin:8px 46px;
+      transition:transform .7s cubic-bezier(.2,.9,.3,1.15),left .7s ease;
+    }
+    .lock-body{
+      position:absolute;left:7px;bottom:0;width:82px;height:61px;border-radius:15px;
+      background:linear-gradient(145deg,#2f69b5,#19477f);border:4px solid #fff;
+      display:grid;place-items:center;color:#fff;font-size:2rem;
+    }
+    .lock-stage.open .lock-shackle{transform:rotate(-42deg);left:14px}
+    .lock-stage.open .lock-body{animation:lockGlow 1.1s ease both}
+    .lock-caption{font-weight:800;color:var(--primary-dark);text-align:center;min-height:24px}
+
+    .celebration-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+    .confetti-piece{
+      position:absolute;top:-24px;width:10px;height:17px;border-radius:3px;
+      background:hsl(var(--hue),75%,55%);opacity:0;
+      animation:confettiFall var(--duration) cubic-bezier(.15,.7,.25,1) forwards;
+      animation-delay:var(--delay);left:var(--left);transform:rotate(var(--rot));
+    }
+    .achievement-toast{
+      position:fixed;left:50%;top:22px;z-index:10000;transform:translate(-50%,-140%);
+      background:#172033;color:#fff;border:2px solid rgba(255,255,255,.8);border-radius:16px;
+      box-shadow:0 14px 32px rgba(0,0,0,.24);padding:12px 18px;font-weight:800;
+      display:flex;gap:10px;align-items:center;pointer-events:none;max-width:min(90vw,520px);
+    }
+    .achievement-toast.show{animation:toastInOut 2.6s ease both}
+
+    @keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes successPop{0%{transform:scale(.96);opacity:.4}65%{transform:scale(1.025)}100%{transform:scale(1);opacity:1}}
+    @keyframes gentleShake{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}
+    @keyframes stationPulse{0%,100%{transform:scale(1)}45%{transform:scale(1.08)}}
+    @keyframes starSpin{0%{transform:scale(0) rotate(-100deg)}70%{transform:scale(1.3) rotate(15deg)}100%{transform:scale(1) rotate(0)}}
+    @keyframes progressShine{0%,40%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+    @keyframes lockGlow{0%{box-shadow:0 0 0 rgba(34,87,166,0)}50%{box-shadow:0 0 34px rgba(68,148,230,.75)}100%{box-shadow:0 0 14px rgba(68,148,230,.35)}}
+    @keyframes confettiFall{0%{opacity:0;transform:translateY(-10px) rotate(var(--rot))}8%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(calc(var(--rot) + 680deg))}}
+    @keyframes toastInOut{0%{transform:translate(-50%,-140%);opacity:0}12%,78%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-140%);opacity:0}}
+
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+    }
+
+    @media(max-width:850px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{position:static}
+      .station-nav{grid-template-columns:repeat(3,1fr)}
+      .nav-btn{grid-template-columns:34px 1fr;padding:8px}
+      .nav-status{display:none}
+      .topbar{position:static}
+      .learning-goals{grid-template-columns:1fr}
+    }
+    @media(max-width:620px){
+      .app-shell{padding:9px}
+      .topbar{align-items:flex-start;flex-direction:column}
+      .top-actions{width:100%}
+      .top-actions .btn{flex:1}
+      .station-nav{grid-template-columns:1fr 1fr}
+      .card-grid{grid-template-columns:1fr}
+      .screen{padding:16px;min-height:auto}
+      .screen-header{flex-direction:column}
+      .place-grid{grid-template-columns:68px repeat(3,58px)}
+      .place-grid.four{grid-template-columns:56px repeat(4,50px)}
+      .digit-box{width:58px}
+      .place-grid.four .digit-box{width:50px}
+      .coach{grid-template-columns:52px 1fr}
+      .coach-avatar{width:50px;height:50px}
+      .coach-avatar svg{width:36px;height:36px}
+    }
+
+    @media print{
+      body{background:#fff}
+      .topbar,.progress-wrap,.sidebar,.screen:not(#screen-results),.no-print,.screen-footer{display:none!important}
+      .app-shell{max-width:none;padding:0}
+      .layout{display:block}
+      #screen-results{display:block!important;box-shadow:none;border:none;padding:0;min-height:0}
+      .print-only{display:block}
+      .result-table{font-size:11pt}
+      .certificate{break-inside:avoid}
+      textarea,input{border:none!important}
+    }
+  </style>
+</head>
+<body>
+  <div class="celebration-layer" id="celebrationLayer" aria-hidden="true"></div>
+  <div class="achievement-toast" id="achievementToast" role="status" aria-live="polite"><span class="star-burst">⭐</span><span id="toastText">Station geschafft!</span></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">−</div>
+        <div>
+          <h1>Lernschloss Subtraktion</h1>
+          <p>Schriftliches Subtrahieren · Abziehverfahren mit Entbündeln</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-ghost" id="printTopBtn" type="button">🖨️ Ergebnis drucken</button>
+        <button class="btn btn-danger" id="resetTopBtn" type="button">↺ Zurücksetzen</button>
+      </div>
+    </header>
+
+    <section class="progress-wrap" aria-label="Lernfortschritt">
+      <span class="progress-label" id="progressText">Start</span>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <span class="score-pill" id="scorePill">0 / 5 Stationen</span>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar no-print">
+        <h2>Stationen</h2>
+        <nav class="station-nav" id="stationNav" aria-label="Navigation durch die Lernstationen"></nav>
+      </aside>
+
+      <main>
+        <section class="screen active" id="screen-start" data-screen="start">
+          <div class="screen-header">
+            <div>
+              <h2>Willkommen im Lernschloss</h2>
+              <p class="subtitle">Du öffnest fünf Lernstationen. Es gibt keine Zeitbegrenzung. Arbeite ruhig, prüfe deine Eingaben und nutze Hinweise nur dann, wenn du sie brauchst.</p>
+            </div>
+            <span class="tag">Grundlagen sichern</span>
+          </div>
+
+          <div class="coach">
+            <div class="coach-avatar" aria-hidden="true">
+              <svg viewBox="0 0 64 64" role="img">
+                <rect x="13" y="16" width="38" height="35" rx="12" fill="#ffffff"/>
+                <rect x="20" y="7" width="24" height="14" rx="7" fill="#2257a6"/>
+                <circle cx="25" cy="31" r="3" fill="#172033"/>
+                <circle cx="39" cy="31" r="3" fill="#172033"/>
+                <path d="M24 41 Q32 47 40 41" fill="none" stroke="#172033" stroke-width="3" stroke-linecap="round"/>
+                <path d="M32 7V2" stroke="#2257a6" stroke-width="3"/>
+                <circle cx="32" cy="2" r="2" fill="#2257a6"/>
+              </svg>
+            </div>
+            <div>
+              <strong>RechenCoach Mio</strong>
+              Ich erinnere dich an die drei Kernfragen: Sind die Zahlen stellengerecht notiert? Wo muss entbündelt werden? Ist das Ergebnis plausibel?
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="studentName">Name oder Gruppenname</label>
+              <input id="studentName" type="text" maxlength="40" placeholder="z. B. Team Blau">
+            </div>
+          </div>
+
+          <div class="learning-goals">
+            <div class="goal"><span class="goal-icon">🧮</span><strong>Berechnen</strong><span>Schriftliche Subtraktionen sicher ausführen.</span></div>
+            <div class="goal"><span class="goal-icon">🔎</span><strong>Prüfen</strong><span>Fehler erkennen und Ergebnisse kontrollieren.</span></div>
+            <div class="goal"><span class="goal-icon">💬</span><strong>Interpretieren</strong><span>Ein Ergebnis passend zu einer Sachsituation deuten.</span></div>
+          </div>
+
+          <div class="card info-card">
+            <h3>So funktioniert das Lernschloss</h3>
+            <p>Nach einem erfolgreichen Selbstcheck wird die nächste Station freigeschaltet. Hinweise sind gestuft. Eine Musterantwort kannst du nach dem eigenen Versuch einblenden. Am Ende entsteht eine druckbare Ergebnissicherung.</p>
+          </div>
+
+          <div class="screen-footer">
+            <span></span>
+            <button class="btn btn-primary" id="startBtn" type="button">Station 1 öffnen →</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-1" data-screen="1">
+          <div class="screen-header">
+            <div>
+              <h2>Station 1: Verfahrenscheck</h2>
+              <p class="subtitle">Bringe die Arbeitsschritte des Abziehverfahrens in eine sinnvolle Reihenfolge.</p>
+            </div>
+            <span class="tag">Kriterien anwenden</span>
+          </div>
+
+          <div class="order-list" id="orderList"></div>
+
+          <div class="task-actions">
+            <button class="btn btn-primary" id="checkOrderBtn" type="button">Reihenfolge prüfen</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint1" type="button">Hinweis 1</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint2" type="button">Hinweis 2</button>
+            <button class="btn btn-ghost model-btn" data-model="model1" type="button">Musterantwort</button>
+          </div>
+          <div class="hint-panel" id="hint1">Beginne nicht bei den Hundertern. Beim schriftlichen Subtrahieren wird von rechts nach links gerechnet.</div>
+          <div class="hint-panel" id="hint2">Zuerst stellengerecht notieren, dann bei den Einern beginnen, bei Bedarf entbündeln, anschließend prüfen.</div>
+          <div class="hint-panel" id="model1"><strong>Muster:</strong> 1. stellengerecht notieren → 2. bei den Einern beginnen → 3. falls nötig entbündeln → 4. jede Stelle abziehen → 5. Ergebnis prüfen.</div>
+          <div class="feedback" id="feedback1" role="status"></div>
+
+          <div class="screen-footer">
+            <button class="btn btn-secondary prev-btn" data-target="start" type="button">← Start</button>
+            <button class="btn btn-primary next-btn" data-target="2" id="next1" type="button" disabled>Station 2 →</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-2" data-screen="2">
+          <div class="screen-header">
+            <div>
+              <h2>Station 2: Rechnen und entbündeln</h2>
+              <p class="subtitle">Berechne zwei Aufgaben. Trage die Ergebnisziffern stellengerecht ein und entscheide, wo entbündelt werden muss.</p>
+            </div>
+            <span class="tag">Berechnen</span>
+          </div>
+
+          <div class="task-block">
+            <h3>Aufgabe A</h3>
+            <div class="problem">742 − 368</div>
+            <div class="place-grid" aria-label="Stellenwerttafel Aufgabe A">
+              <div></div><div class="place-head">H</div><div class="place-head">Z</div><div class="place-head">E</div>
+              <div class="place-label">Minuend</div><div class="static-digit">7</div><div class="static-digit">4</div><div class="static-digit">2</div>
+              <div class="place-label">Subtrahend</div><div class="static-digit">3</div><div class="static-digit">6</div><div class="static-digit">8</div>
+              <div></div><div class="line-cell"></div><div class="line-cell"></div><div class="line-cell"></div>
+              <div class="place-label">Differenz</div>
+              <input class="digit-box calc-a" data-pos="0" inputmode="numeric" maxlength="1" aria-label="Hunderter Ergebnis Aufgabe A">
+              <input class="digit-box calc-a" data-pos="1" inputmode="numeric" maxlength="1" aria-label="Zehner Ergebnis Aufgabe A">
+              <input class="digit-box calc-a" data-pos="2" inputmode="numeric" maxlength="1" aria-label="Einer Ergebnis Aufgabe A">
+            </div>
+            <div class="field">
+              <label for="bundleA">Wo muss bei Aufgabe A entbündelt werden?</label>
+              <select id="bundleA">
+                <option value="">Bitte auswählen</option>
+                <option value="none">Nirgends</option>
+                <option value="ones">Nur bei den Einern</option>
+                <option value="tens">Nur bei den Zehnern</option>
+                <option value="both">Bei den Einern und bei den Zehnern</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="task-block">
+            <h3>Aufgabe B</h3>
+            <div class="problem">603 − 278</div>
+            <div class="place-grid" aria-label="Stellenwerttafel Aufgabe B">
+              <div></div><div class="place-head">H</div><div class="place-head">Z</div><div class="place-head">E</div>
+              <div class="place-label">Minuend</div><div class="static-digit">6</div><div class="static-digit">0</div><div class="static-digit">3</div>
+              <div class="place-label">Subtrahend</div><div class="static-digit">2</div><div class="static-digit">7</div><div class="static-digit">8</div>
+              <div></div><div class="line-cell"></div><div class="line-cell"></div><div class="line-cell"></div>
+              <div class="place-label">Differenz</div>
+              <input class="digit-box calc-b" data-pos="0" inputmode="numeric" maxlength="1" aria-label="Hunderter Ergebnis Aufgabe B">
+              <input class="digit-box calc-b" data-pos="1" inputmode="numeric" maxlength="1" aria-label="Zehner Ergebnis Aufgabe B">
+              <input class="digit-box calc-b" data-pos="2" inputmode="numeric" maxlength="1" aria-label="Einer Ergebnis Aufgabe B">
+            </div>
+            <div class="field">
+              <label for="bundleB">Welche Aussage beschreibt Aufgabe B richtig?</label>
+              <select id="bundleB">
+                <option value="">Bitte auswählen</option>
+                <option value="nozero">Bei einer Null kann man nicht weiterrechnen.</option>
+                <option value="chain">Ein Hunderter wird entbündelt; dadurch entstehen Zehner, von denen einer weiter zu Einern entbündelt wird.</option>
+                <option value="add">Man addiert zuerst 10 zum Subtrahenden.</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button class="btn btn-primary" id="checkCalcBtn" type="button">Beide Aufgaben prüfen</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint2a" type="button">Hinweis 1</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint2b" type="button">Hinweis 2</button>
+            <button class="btn btn-ghost model-btn" data-model="model2" type="button">Musterantwort</button>
+          </div>
+          <div class="hint-panel" id="hint2a">Rechne spaltenweise von rechts nach links. Frage jeweils: Reicht die obere Ziffer zum Abziehen?</div>
+          <div class="hint-panel" id="hint2b">Bei 603 − 278 musst du durch die Null „hindurch“ entbündeln: 6 Hunderter werden zu 5 Hundertern und 10 Zehnern; ein Zehner wird anschließend zu 10 Einern.</div>
+          <div class="hint-panel" id="model2"><strong>Muster:</strong> 742 − 368 = 374; Entbündelung bei Einern und Zehnern. 603 − 278 = 325; ein Hunderter wird zu Zehnern entbündelt, danach ein Zehner zu Einern.</div>
+          <div class="feedback" id="feedback2" role="status"></div>
+
+          <div class="screen-footer">
+            <button class="btn btn-secondary prev-btn" data-target="1" type="button">← Station 1</button>
+            <button class="btn btn-primary next-btn" data-target="3" id="next2" type="button" disabled>Station 3 →</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-3" data-screen="3">
+          <div class="screen-header">
+            <div>
+              <h2>Station 3: Fehlerdetektiv</h2>
+              <p class="subtitle">Untersuche eine fehlerhafte Rechnung. Wende die Kriterien des Verfahrens an und korrigiere sie.</p>
+            </div>
+            <span class="tag">Fehler erklären</span>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <h3>Gefundene Rechnung</h3>
+              <div class="error-calculation" aria-label="Fehlerhafte Rechnung 521 minus 286 gleich 345">
+                <div>521</div>
+                <div>− 286</div>
+                <div class="error-line"><span class="mark-error">345</span></div>
+              </div>
+            </div>
+            <div class="card info-card">
+              <h3>Prüffragen</h3>
+              <p>Passt die Einerstelle?</p>
+              <p>Wurde beim Entbündeln die nächste Stelle verändert?</p>
+              <p>Liegt das Ergebnis ungefähr bei 500 − 300?</p>
+            </div>
+          </div>
+
+          <div class="task-block">
+            <h3>1. Wähle die beste Fehlerbeschreibung.</h3>
+            <div class="choice-list">
+              <label class="choice"><input type="radio" name="errorReason" value="startleft"> Es wurde bei den Hundertern statt bei den Einern begonnen.</label>
+              <label class="choice"><input type="radio" name="errorReason" value="forgot"> Beim Entbündeln wurde die jeweils nächste Stelle nicht korrekt verringert.</label>
+              <label class="choice"><input type="radio" name="errorReason" value="addition"> Die Aufgabe hätte addiert werden müssen.</label>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="correctErrorResult">2. Trage das richtige Ergebnis ein.</label>
+                <input id="correctErrorResult" type="number" inputmode="numeric" placeholder="Ergebnis">
+              </div>
+              <div class="field">
+                <label for="estimateError">3. Passender Überschlag</label>
+                <select id="estimateError">
+                  <option value="">Bitte auswählen</option>
+                  <option value="200">500 − 300 ≈ 200</option>
+                  <option value="300">500 − 200 ≈ 300</option>
+                  <option value="800">500 + 300 ≈ 800</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button class="btn btn-primary" id="checkErrorBtn" type="button">Fehleranalyse prüfen</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint3a" type="button">Hinweis 1</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint3b" type="button">Hinweis 2</button>
+            <button class="btn btn-ghost model-btn" data-model="model3" type="button">Musterantwort</button>
+          </div>
+          <div class="hint-panel" id="hint3a">Vergleiche zuerst 1 Einer und 6 Einer. Danach beobachte, was mit der Zehnerstelle geschehen muss.</div>
+          <div class="hint-panel" id="hint3b">521 − 286 liegt ungefähr bei 500 − 300. Ein Ergebnis deutlich über 300 wäre daher unplausibel.</div>
+          <div class="hint-panel" id="model3"><strong>Muster:</strong> Beim Entbündeln muss die nächste Stelle jeweils um 1 kleiner werden. Richtig ist 521 − 286 = 235. Der Überschlag 500 − 300 ≈ 200 passt dazu.</div>
+          <div class="feedback" id="feedback3" role="status"></div>
+
+          <div class="screen-footer">
+            <button class="btn btn-secondary prev-btn" data-target="2" type="button">← Station 2</button>
+            <button class="btn btn-primary next-btn" data-target="4" id="next3" type="button" disabled>Station 4 →</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-4" data-screen="4">
+          <div class="screen-header">
+            <div>
+              <h2>Station 4: Ergebnis interpretieren</h2>
+              <p class="subtitle">Löse eine Sachsituation, prüfe die Größenordnung und formuliere einen passenden Antwortsatz.</p>
+            </div>
+            <span class="tag">Sachbezug</span>
+          </div>
+
+          <div class="task-block">
+            <h3>Prüfungsnahe Aufgabe</h3>
+            <p>Für ein Schulfest wurden <strong>850 Eintrittskarten</strong> gedruckt. Bis Donnerstag wurden <strong>476 Karten</strong> verkauft.</p>
+            <p><strong>Wie viele Karten sind noch übrig?</strong></p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="storyResult">Rechenergebnis</label>
+                <input id="storyResult" type="number" inputmode="numeric" placeholder="850 − 476 = ?">
+              </div>
+              <div class="field">
+                <label for="storyEstimate">Plausibler Überschlag</label>
+                <select id="storyEstimate">
+                  <option value="">Bitte auswählen</option>
+                  <option value="400">900 − 500 ≈ 400</option>
+                  <option value="1300">800 + 500 ≈ 1300</option>
+                  <option value="100">500 − 400 ≈ 100</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="storySentence">Antwortsatz</label>
+              <textarea id="storySentence" placeholder="Formuliere, was das Ergebnis in der Situation bedeutet."></textarea>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button class="btn btn-primary" id="checkStoryBtn" type="button">Lösung prüfen</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint4a" type="button">Hinweis 1</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint4b" type="button">Hinweis 2</button>
+            <button class="btn btn-ghost model-btn" data-model="model4" type="button">Musterantwort</button>
+          </div>
+          <div class="hint-panel" id="hint4a">„Noch übrig“ bedeutet: Von allen Karten werden die verkauften Karten abgezogen.</div>
+          <div class="hint-panel" id="hint4b">Dein Antwortsatz sollte die Zahl, die Einheit „Karten“ und die Bedeutung „noch übrig“ enthalten.</div>
+          <div class="hint-panel" id="model4"><strong>Muster:</strong> 850 − 476 = 374. Überschlag: 900 − 500 ≈ 400. Antwort: Es sind noch 374 Karten übrig.</div>
+          <div class="feedback" id="feedback4" role="status"></div>
+
+          <div class="screen-footer">
+            <button class="btn btn-secondary prev-btn" data-target="3" type="button">← Station 3</button>
+            <button class="btn btn-primary next-btn" data-target="5" id="next4" type="button" disabled>Station 5 →</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-5" data-screen="5">
+          <div class="screen-header">
+            <div>
+              <h2>Station 5: Lernschloss öffnen</h2>
+              <p class="subtitle">Nutze die Ergebnisse der vorherigen Stationen. Jede Frage liefert eine Ziffer für den vierstelligen Lerncode.</p>
+            </div>
+            <span class="tag">Abschlusscheck</span>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <h3>Ziffer 1</h3>
+              <p>Einerziffer von <strong>742 − 368</strong></p>
+            </div>
+            <div class="card">
+              <h3>Ziffer 2</h3>
+              <p>Zehnerziffer von <strong>603 − 278</strong></p>
+            </div>
+            <div class="card">
+              <h3>Ziffer 3</h3>
+              <p>Einerziffer der korrigierten Rechnung <strong>521 − 286</strong></p>
+            </div>
+            <div class="card">
+              <h3>Ziffer 4</h3>
+              <p>Hunderterziffer der übrigen Eintrittskarten</p>
+            </div>
+          </div>
+
+          <div class="lock-stage" id="lockStage" aria-hidden="true">
+            <div class="lock-icon">
+              <div class="lock-shackle"></div>
+              <div class="lock-body">−</div>
+            </div>
+          </div>
+          <div class="lock-caption" id="lockCaption">Vier Ziffern fehlen noch.</div>
+
+          <div class="code-lock">
+            <label class="visually-hidden" for="code1">Codeziffer 1</label><input id="code1" class="code-input" inputmode="numeric" maxlength="1">
+            <label class="visually-hidden" for="code2">Codeziffer 2</label><input id="code2" class="code-input" inputmode="numeric" maxlength="1">
+            <label class="visually-hidden" for="code3">Codeziffer 3</label><input id="code3" class="code-input" inputmode="numeric" maxlength="1">
+            <label class="visually-hidden" for="code4">Codeziffer 4</label><input id="code4" class="code-input" inputmode="numeric" maxlength="1">
+          </div>
+
+          <div class="task-actions" style="justify-content:center">
+            <button class="btn btn-primary" id="checkCodeBtn" type="button">🔓 Lernschloss prüfen</button>
+            <button class="btn btn-secondary hint-btn" data-hint="hint5" type="button">Hinweis</button>
+          </div>
+          <div class="hint-panel" id="hint5">Die vier gesuchten Ziffern stehen in den Ergebnissen 374, 325, 235 und 374.</div>
+          <div class="feedback" id="feedback5" role="status"></div>
+
+          <div class="task-block expert-box">
+            <div class="screen-header" style="margin-bottom:8px">
+              <div>
+                <h3 style="margin:0">Zusatzchallenge für schnelle Gruppen</h3>
+                <p class="small">Die Challenge ist freiwillig und beeinflusst das Öffnen des Lernschlosses nicht.</p>
+              </div>
+              <span class="tag expert-label">Expertin / Experte</span>
+            </div>
+            <div class="problem">1000 − 487 = ?</div>
+            <div class="field-row">
+              <div class="field">
+                <label for="expertResult">Ergebnis</label>
+                <input id="expertResult" type="number" inputmode="numeric">
+              </div>
+              <div class="field" style="flex:1">
+                <label for="expertExplain">Erkläre kurz die Entbündelung über mehrere Nullen.</label>
+                <input id="expertExplain" type="text" placeholder="Ein Tausender wird …">
+              </div>
+            </div>
+            <button class="btn btn-secondary" id="checkExpertBtn" type="button">Challenge prüfen</button>
+            <div class="feedback" id="feedbackExpert" role="status"></div>
+          </div>
+
+          <div class="screen-footer">
+            <button class="btn btn-secondary prev-btn" data-target="4" type="button">← Station 4</button>
+            <button class="btn btn-primary next-btn" data-target="results" id="next5" type="button" disabled>Ergebnissicherung →</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-results" data-screen="results">
+          <div class="screen-header">
+            <div>
+              <h2>Ergebnissicherung</h2>
+              <p class="subtitle">Deine Bearbeitung wird zusammengefasst. Ergänze unten deinen persönlichen Merksatz.</p>
+            </div>
+            <span class="tag">Druckbar</span>
+          </div>
+
+          <div class="certificate">
+            <div style="font-size:2rem" aria-hidden="true">✓</div>
+            <h3>Lernschloss erfolgreich bearbeitet</h3>
+            <p>für</p>
+            <div class="certificate-name" id="certificateName">Lerngruppe</div>
+            <p>Schriftliches Subtrahieren mit dem Abziehverfahren</p>
+          </div>
+
+          <table class="result-table">
+            <thead><tr><th>Station</th><th>Gesicherte Erkenntnis</th><th>Status</th></tr></thead>
+            <tbody id="resultBody"></tbody>
+          </table>
+
+          <div class="task-block">
+            <h3>Mein Merksatz</h3>
+            <p>Vervollständige: „Beim schriftlichen Subtrahieren achte ich besonders darauf, dass …“</p>
+            <textarea id="reflection" placeholder="…"></textarea>
+          </div>
+
+          <div class="card success-card">
+            <h3>Kriterienkarte</h3>
+            <p>① Zahlen stellengerecht untereinander schreiben.</p>
+            <p>② Bei den Einern beginnen und nach links weiterrechnen.</p>
+            <p>③ Reicht eine obere Ziffer nicht aus, eine Einheit der nächsthöheren Stelle entbündeln.</p>
+            <p>④ Veränderte Stellenwerte sorgfältig berücksichtigen.</p>
+            <p>⑤ Ergebnis durch Überschlag, Umkehraufgabe oder Sachbezug prüfen.</p>
+          </div>
+
+          <div class="print-only">
+            <p><strong>Datum:</strong> ____________________ &nbsp;&nbsp; <strong>Klasse:</strong> __________</p>
+          </div>
+
+          <div class="screen-footer no-print">
+            <button class="btn btn-secondary prev-btn" data-target="5" type="button">← Station 5</button>
+            <div>
+              <button class="btn btn-ghost" id="copySummaryBtn" type="button">📋 Zusammenfassung kopieren</button>
+              <button class="btn btn-primary" id="printBtn" type="button">🖨️ Drucken / als PDF sichern</button>
+            </div>
+          </div>
+          <div class="feedback" id="copyFeedback" role="status"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "lernschloss_subtraktion_v2_light";
+
+    const stationMeta = [
+      {id:"start", label:"Start"},
+      {id:"1", label:"Verfahrenscheck"},
+      {id:"2", label:"Rechnen"},
+      {id:"3", label:"Fehlerdetektiv"},
+      {id:"4", label:"Sachaufgabe"},
+      {id:"5", label:"Lernschloss"},
+      {id:"results", label:"Sicherung"}
+    ];
+
+    const correctOrder = [
+      "Zahlen stellengerecht untereinander schreiben.",
+      "Bei den Einern beginnen.",
+      "Wenn die obere Ziffer nicht reicht, aus der nächsten Stelle entbündeln.",
+      "Stelle für Stelle nach links weiterrechnen.",
+      "Ergebnis durch Überschlag oder Umkehraufgabe prüfen."
+    ];
+
+    let state = {
+      current:"start",
+      completed:[],
+      attempts:{},
+      hints:[],
+      models:[],
+      expert:false,
+      order:[
+        correctOrder[3],
+        correctOrder[0],
+        correctOrder[4],
+        correctOrder[2],
+        correctOrder[1]
+      ],
+      data:{}
+    };
+
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    function loadState(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if(saved && typeof saved === "object"){
+          state = {
+            ...state,
+            ...saved,
+            attempts:{...state.attempts,...(saved.attempts||{})},
+            data:{...state.data,...(saved.data||{})}
+          };
+        }
+      }catch(err){
+        console.warn("Gespeicherter Stand konnte nicht geladen werden.", err);
+      }
+    }
+
+    function saveState(){
+      collectInputs();
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }catch(err){
+        console.warn("Der Lernstand konnte nicht lokal gespeichert werden.", err);
+      }
+      renderProgress();
+      renderNav();
+    }
+
+    function collectInputs(){
+      state.data.studentName = $("#studentName").value;
+      state.data.calcA = $$(".calc-a").map(i=>i.value);
+      state.data.calcB = $$(".calc-b").map(i=>i.value);
+      state.data.bundleA = $("#bundleA").value;
+      state.data.bundleB = $("#bundleB").value;
+      state.data.errorReason = $('input[name="errorReason"]:checked')?.value || "";
+      state.data.correctErrorResult = $("#correctErrorResult").value;
+      state.data.estimateError = $("#estimateError").value;
+      state.data.storyResult = $("#storyResult").value;
+      state.data.storyEstimate = $("#storyEstimate").value;
+      state.data.storySentence = $("#storySentence").value;
+      state.data.code = [1,2,3,4].map(n=>$("#code"+n).value);
+      state.data.expertResult = $("#expertResult").value;
+      state.data.expertExplain = $("#expertExplain").value;
+      state.data.reflection = $("#reflection").value;
+    }
+
+    function restoreInputs(){
+      const d = state.data || {};
+      $("#studentName").value = d.studentName || "";
+      $$(".calc-a").forEach((i,idx)=>i.value=(d.calcA||[])[idx]||"");
+      $$(".calc-b").forEach((i,idx)=>i.value=(d.calcB||[])[idx]||"");
+      $("#bundleA").value = d.bundleA || "";
+      $("#bundleB").value = d.bundleB || "";
+      if(d.errorReason){
+        const radio = $(`input[name="errorReason"][value="${d.errorReason}"]`);
+        if(radio) radio.checked = true;
+      }
+      $("#correctErrorResult").value = d.correctErrorResult || "";
+      $("#estimateError").value = d.estimateError || "";
+      $("#storyResult").value = d.storyResult || "";
+      $("#storyEstimate").value = d.storyEstimate || "";
+      $("#storySentence").value = d.storySentence || "";
+      (d.code||[]).forEach((v,idx)=>{ const el=$("#code"+(idx+1)); if(el) el.value=v||""; });
+      $("#expertResult").value = d.expertResult || "";
+      $("#expertExplain").value = d.expertExplain || "";
+      $("#reflection").value = d.reflection || "";
+      state.hints.forEach(id=>$("#"+id)?.classList.add("show"));
+      state.models.forEach(id=>$("#"+id)?.classList.add("show"));
+    }
+
+    function isUnlocked(id){
+      if(id==="start") return true;
+      if(id==="1") return true;
+      if(id==="results") return state.completed.includes("5");
+      const num = Number(id);
+      return state.completed.includes(String(num-1));
+    }
+
+    function renderNav(){
+      const nav = $("#stationNav");
+      nav.innerHTML = "";
+      stationMeta.forEach((item,index)=>{
+        const unlocked = isUnlocked(item.id);
+        const complete = state.completed.includes(item.id);
+        const btn = document.createElement("button");
+        btn.type="button";
+        btn.className="nav-btn"+(state.current===item.id?" active":"")+(unlocked?"":" locked");
+        btn.disabled=!unlocked;
+        btn.innerHTML=`
+          <span class="nav-num">${item.id==="start"?"▶":item.id==="results"?"✓":item.id}</span>
+          <span class="nav-title">${item.label}</span>
+          <span class="nav-status">${complete?"✅":unlocked?"○":"🔒"}</span>`;
+        btn.addEventListener("click",()=>showScreen(item.id));
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderProgress(){
+      const count = state.completed.filter(x=>["1","2","3","4","5"].includes(x)).length;
+      const percent = count/5*100;
+      $("#progressBar").style.width=percent+"%";
+      $("#progressText").textContent = count===0 ? "Start" : count===5 ? "Geschafft" : `Station ${count+1} von 5`;
+      $("#scorePill").textContent=`${count} / 5 Stationen`;
+      ["1","2","3","4","5"].forEach(id=>{
+        const next=$("#next"+id);
+        if(next) next.disabled=!state.completed.includes(id);
+      });
+      const printTop = $("#printTopBtn");
+      if(printTop){
+        printTop.disabled = !state.completed.includes("5");
+        printTop.title = state.completed.includes("5")
+          ? "Ergebnissicherung drucken"
+          : "Erst nach Abschluss aller fünf Stationen verfügbar";
+      }
+    }
+
+    function renderOrder(){
+      const list=$("#orderList");
+      list.innerHTML="";
+      state.order.forEach((text,index)=>{
+        const item=document.createElement("div");
+        item.className="order-item";
+        item.innerHTML=`
+          <div class="order-index">${index+1}</div>
+          <div>${text}</div>
+          <div class="move-actions">
+            <button class="move-btn" type="button" aria-label="Schritt nach oben" ${index===0?"disabled":""}>↑</button>
+            <button class="move-btn" type="button" aria-label="Schritt nach unten" ${index===state.order.length-1?"disabled":""}>↓</button>
+          </div>`;
+        const [up,down]=$$(".move-btn",item);
+        up.addEventListener("click",()=>moveOrder(index,-1));
+        down.addEventListener("click",()=>moveOrder(index,1));
+        list.appendChild(item);
+      });
+    }
+
+    function moveOrder(index,dir){
+      const target=index+dir;
+      if(target<0||target>=state.order.length) return;
+      [state.order[index],state.order[target]]=[state.order[target],state.order[index]];
+      renderOrder();
+      saveState();
+    }
+
+    function showScreen(id){
+      if(!isUnlocked(id)) return;
+      state.current=id;
+      $$(".screen").forEach(s=>s.classList.remove("active"));
+      $("#screen-"+id).classList.add("active");
+      if(id==="results") renderResults();
+      renderNav();
+      saveState();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function setFeedback(id,type,message){
+      const box=$("#"+id);
+      box.className=`feedback show ${type}`;
+      box.innerHTML=message;
+    }
+
+    function completeStation(id){
+      const wasNew=!state.completed.includes(id);
+      if(wasNew) state.completed.push(id);
+      saveState();
+      if(wasNew){
+        celebrateStation(id);
+        const navButton=$$(".nav-btn")[stationMeta.findIndex(item=>item.id===id)];
+        if(navButton){
+          navButton.classList.remove("station-complete-pulse");
+          void navButton.offsetWidth;
+          navButton.classList.add("station-complete-pulse");
+        }
+      }
+    }
+
+    function showAchievement(message){
+      const toast=$("#achievementToast");
+      $("#toastText").textContent=message;
+      toast.classList.remove("show");
+      void toast.offsetWidth;
+      toast.classList.add("show");
+    }
+
+    function celebrateStation(id){
+      const messages={
+        "1":"Verfahrens-Profi: Station 1 geschafft!",
+        "2":"Stellenwert-Star: Beide Rechnungen stimmen!",
+        "3":"Fehlerdetektiv: Fall gelöst!",
+        "4":"Sachaufgaben-Profi: Ergebnis richtig gedeutet!",
+        "5":"Lernschloss geöffnet – großartig!"
+      };
+      showAchievement(messages[id]||"Station geschafft!");
+      launchConfetti(id==="5"?54:18);
+    }
+
+    function launchConfetti(amount=20){
+      const layer=$("#celebrationLayer");
+      layer.innerHTML="";
+      for(let i=0;i<amount;i++){
+        const piece=document.createElement("span");
+        piece.className="confetti-piece";
+        piece.style.setProperty("--left",Math.random()*100+"vw");
+        piece.style.setProperty("--hue",Math.floor(Math.random()*360));
+        piece.style.setProperty("--delay",(Math.random()*.45)+"s");
+        piece.style.setProperty("--duration",(1.7+Math.random()*1.4)+"s");
+        piece.style.setProperty("--rot",Math.floor(Math.random()*180)+"deg");
+        layer.appendChild(piece);
+      }
+      window.setTimeout(()=>{layer.innerHTML="";},3600);
+    }
+
+    function updateLockPreview(){
+      const filled=[1,2,3,4].filter(n=>$("#code"+n).value).length;
+      const caption=$("#lockCaption");
+      if(state.completed.includes("5")){
+        caption.textContent="Das Lernschloss ist geöffnet!";
+        $("#lockStage").classList.add("open");
+      }else{
+        caption.textContent=filled===0?"Vier Ziffern fehlen noch.":filled===4?"Code vollständig – jetzt prüfen!":`${4-filled} Ziffer${4-filled===1?"":"n"} fehlen noch.`;
+      }
+    }
+
+    function addAttempt(id){
+      state.attempts[id]=(state.attempts[id]||0)+1;
+    }
+
+    function validateDigits(selector,correct){
+      let all=true;
+      $$(selector).forEach((input,idx)=>{
+        const ok=input.value===correct[idx];
+        input.classList.toggle("correct",ok);
+        input.classList.toggle("incorrect",!ok);
+        if(!ok) all=false;
+      });
+      return all;
+    }
+
+    function normalizeText(text){
+      return text.toLowerCase()
+        .replace(/[ä]/g,"ae").replace(/[ö]/g,"oe").replace(/[ü]/g,"ue").replace(/ß/g,"ss")
+        .replace(/[.,!?;:]/g," ").replace(/\s+/g," ").trim();
+    }
+
+    function checkOrder(){
+      addAttempt("1");
+      const ok=state.order.every((v,i)=>v===correctOrder[i]);
+      if(ok){
+        completeStation("1");
+        setFeedback("feedback1","success","✅ Richtig. Du hast die fünf Verfahrenskriterien sinnvoll geordnet. Station 2 ist geöffnet.");
+      }else{
+        setFeedback("feedback1","error","Noch nicht ganz. Prüfe besonders den Beginn des Verfahrens und den Zeitpunkt der Ergebniskontrolle.");
+      }
+      saveState();
+    }
+
+    function checkCalc(){
+      addAttempt("2");
+      const a=validateDigits(".calc-a",["3","7","4"]);
+      const b=validateDigits(".calc-b",["3","2","5"]);
+      const choices=$("#bundleA").value==="both" && $("#bundleB").value==="chain";
+      if(a&&b&&choices){
+        completeStation("2");
+        setFeedback("feedback2","success","✅ Beide Rechnungen und die Entbündelungen sind richtig. Station 3 ist geöffnet.");
+      }else{
+        let parts=[];
+        if(!a) parts.push("Aufgabe A");
+        if(!b) parts.push("Aufgabe B");
+        if(!choices) parts.push("die Aussagen zur Entbündelung");
+        setFeedback("feedback2","error","Prüfe noch: "+parts.join(", ")+". Grüne Felder stimmen bereits.");
+      }
+      saveState();
+    }
+
+    function checkError(){
+      addAttempt("3");
+      const reason=$('input[name="errorReason"]:checked')?.value;
+      const ok=reason==="forgot" && $("#correctErrorResult").value==="235" && $("#estimateError").value==="200";
+      if(ok){
+        completeStation("3");
+        setFeedback("feedback3","success","✅ Fehler richtig erkannt, Rechnung korrigiert und durch Überschlag geprüft.");
+      }else{
+        setFeedback("feedback3","error","Mindestens ein Teil passt noch nicht. Nutze den Überschlag als Plausibilitätsprüfung und rechne die Einerstelle erneut.");
+      }
+      saveState();
+    }
+
+    function checkStory(){
+      addAttempt("4");
+      const text=normalizeText($("#storySentence").value);
+      const hasNumber=text.includes("374");
+      const hasUnit=text.includes("karte");
+      const hasMeaning=text.includes("uebrig")||text.includes("noch")||text.includes("verbleib");
+      const result=$("#storyResult").value==="374";
+      const estimate=$("#storyEstimate").value==="400";
+      if(result&&estimate&&hasNumber&&hasUnit&&hasMeaning){
+        completeStation("4");
+        setFeedback("feedback4","success","✅ Rechnung, Überschlag und Interpretation passen zusammen. Station 5 ist geöffnet.");
+      }else{
+        const missing=[];
+        if(!result) missing.push("Rechenergebnis");
+        if(!estimate) missing.push("Überschlag");
+        if(!(hasNumber&&hasUnit&&hasMeaning)) missing.push("Antwortsatz mit Zahl, Einheit und Bedeutung");
+        setFeedback("feedback4","error","Überarbeite noch: "+missing.join(", ")+".");
+      }
+      saveState();
+    }
+
+    function checkCode(){
+      addAttempt("5");
+      const code=[1,2,3,4].map(n=>$("#code"+n).value).join("");
+      if(code==="4253"){
+        completeStation("5");
+        $("#lockStage").classList.add("open");
+        $("#lockCaption").textContent="Das Lernschloss ist geöffnet!";
+        setFeedback("feedback5","success",'🎉 Das Lernschloss ist geöffnet. <span class="star-burst">⭐</span> Du erhältst 5 Sterne! Du kannst jetzt deine Ergebnissicherung erstellen und ausdrucken.');
+      }else{
+        setFeedback("feedback5","error","Der Code passt noch nicht. Lies genau, welche Stelle aus welchem Ergebnis gesucht ist.");
+      }
+      saveState();
+    }
+
+    function checkExpert(){
+      const text=normalizeText($("#expertExplain").value);
+      const explanation=(text.includes("tausend")||text.includes("1000")) &&
+        (text.includes("hundert")||text.includes("10 hunderter")) &&
+        (text.includes("zehner")||text.includes("einer")||text.includes("entbuendel"));
+      if($("#expertResult").value==="513" && explanation){
+        state.expert=true;
+        setFeedback("feedbackExpert","success","⭐ Expertenchallenge gelöst: 1000 − 487 = 513. Deine Erklärung beschreibt die Entbündelung über die Nullen.");
+      }else{
+        setFeedback("feedbackExpert","warning","Das Ergebnis oder die Erklärung ist noch nicht vollständig. Nenne, wie der Tausender schrittweise in Hunderter, Zehner und Einer entbündelt wird.");
+      }
+      saveState();
+    }
+
+    function renderResults(){
+      collectInputs();
+      const name=(state.data.studentName||"Lerngruppe").trim()||"Lerngruppe";
+      $("#certificateName").textContent=name;
+      const rows=[
+        ["1 · Verfahrenscheck","Reihenfolge: notieren → Einer → entbündeln → nach links rechnen → prüfen"],
+        ["2 · Berechnen","742 − 368 = 374; 603 − 278 = 325"],
+        ["3 · Fehlerdetektiv","521 − 286 = 235; Überschlag etwa 200"],
+        ["4 · Sachaufgabe","850 − 476 = 374 Karten"],
+        ["5 · Lernschloss","Code aus Stellenwerten: 4253"]
+      ];
+      $("#resultBody").innerHTML=rows.map((r,i)=>{
+        const done=state.completed.includes(String(i+1));
+        return `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="${done?"badge-ok":"badge-open"}">${done?"✓ erledigt":"offen"}</td></tr>`;
+      }).join("");
+    }
+
+    function copySummary(){
+      collectInputs();
+      const name=(state.data.studentName||"Lerngruppe").trim()||"Lerngruppe";
+      const reflection=$("#reflection").value.trim()||"(noch nicht ergänzt)";
+      const text=`Ergebnissicherung – Schriftliches Subtrahieren
+Name/Gruppe: ${name}
+
+1. Zahlen stellengerecht notieren.
+2. Bei den Einern beginnen.
+3. Bei Bedarf aus der nächsthöheren Stelle entbündeln.
+4. Stellenweise nach links weiterrechnen.
+5. Ergebnis durch Überschlag, Umkehraufgabe oder Sachbezug prüfen.
+
+Bearbeitete Ergebnisse:
+742 − 368 = 374
+603 − 278 = 325
+521 − 286 = 235
+850 − 476 = 374
+
+Mein Merksatz:
+${reflection}`;
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(()=>{
+          setFeedback("copyFeedback","success","✅ Zusammenfassung wurde kopiert.");
+        }).catch(()=>fallbackCopy(text));
+      }else{
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text){
+      const ta=document.createElement("textarea");
+      ta.value=text;
+      ta.style.position="fixed";
+      ta.style.opacity="0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{
+        document.execCommand("copy");
+        setFeedback("copyFeedback","success","✅ Zusammenfassung wurde kopiert.");
+      }catch(err){
+        setFeedback("copyFeedback","warning","Kopieren wurde vom Browser blockiert. Markiere den Text in der Ergebnissicherung manuell.");
+      }
+      ta.remove();
+    }
+
+    function resetApp(){
+      const ok=confirm("Möchtest du wirklich alle Eingaben und den gesamten Fortschritt löschen?");
+      if(!ok) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    function bindEvents(){
+      $("#startBtn").addEventListener("click",()=>showScreen("1"));
+      $("#checkOrderBtn").addEventListener("click",checkOrder);
+      $("#checkCalcBtn").addEventListener("click",checkCalc);
+      $("#checkErrorBtn").addEventListener("click",checkError);
+      $("#checkStoryBtn").addEventListener("click",checkStory);
+      $("#checkCodeBtn").addEventListener("click",checkCode);
+      $("#checkExpertBtn").addEventListener("click",checkExpert);
+      $("#copySummaryBtn").addEventListener("click",copySummary);
+      $("#printBtn").addEventListener("click",()=>{renderResults();window.print();});
+      $("#printTopBtn").addEventListener("click",()=>{
+        if(!state.completed.includes("5")) return;
+        showScreen("results");
+        renderResults();
+        setTimeout(()=>window.print(),100);
+      });
+      $("#resetTopBtn").addEventListener("click",resetApp);
+
+      $$(".prev-btn,.next-btn").forEach(btn=>{
+        btn.addEventListener("click",()=>showScreen(btn.dataset.target));
+      });
+      $$(".hint-btn").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+          const id=btn.dataset.hint;
+          const panel=$("#"+id);
+          panel.classList.toggle("show");
+          if(panel.classList.contains("show")){
+            if(!state.hints.includes(id)) state.hints.push(id);
+          }else{
+            state.hints=state.hints.filter(x=>x!==id);
+          }
+          saveState();
+        });
+      });
+      $$(".model-btn").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+          const station=btn.dataset.model.replace("model","");
+          if(!(state.attempts[station]>0)){
+            const feedback=$("#feedback"+station);
+            if(feedback) setFeedback("feedback"+station,"warning","Versuche die Aufgabe zuerst selbst. Danach kannst du die Musterantwort öffnen.");
+            return;
+          }
+          const id=btn.dataset.model;
+          const panel=$("#"+id);
+          panel.classList.toggle("show");
+          if(panel.classList.contains("show")){
+            if(!state.models.includes(id)) state.models.push(id);
+          }else{
+            state.models=state.models.filter(x=>x!==id);
+          }
+          saveState();
+        });
+      });
+
+      $$("input,select,textarea").forEach(el=>{
+        el.addEventListener("change",saveState);
+        el.addEventListener("input",()=>{
+          if(el.classList.contains("digit-box")||el.classList.contains("code-input")){
+            el.value=el.value.replace(/\D/g,"").slice(0,1);
+          }
+          if(el.classList.contains("code-input")) updateLockPreview();
+          saveState();
+        });
+      });
+
+      $$(".code-input").forEach((el,idx,arr)=>{
+        el.addEventListener("input",()=>{
+          if(el.value && arr[idx+1]) arr[idx+1].focus();
+        });
+        el.addEventListener("keydown",e=>{
+          if(e.key==="Backspace"&&!el.value&&arr[idx-1]) arr[idx-1].focus();
+        });
+      });
+    }
+
+    function init(){
+      loadState();
+      renderOrder();
+      restoreInputs();
+      bindEvents();
+      renderProgress();
+      renderNav();
+      if(!isUnlocked(state.current)) state.current="start";
+      showScreen(state.current);
+      if(state.expert){
+        setFeedback("feedbackExpert","success","⭐ Expertenchallenge wurde bereits gelöst.");
+      }
+      updateLockPreview();
+    }
+
+    init();
+  </script>
+</body>
+</html>
